@@ -7,6 +7,7 @@ let cachedClient: GoogleGenAI | null = null;
 let lastKey: string | undefined;
 const localAiCalls = new Map<string, number>();
 const DEFAULT_DAILY_AI_CALL_LIMIT = 100;
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-helium';
 
 async function reserveAiCall(): Promise<boolean> {
   const limit = Number.parseInt(process.env.AI_DAILY_CALL_LIMIT ?? '', 10) || DEFAULT_DAILY_AI_CALL_LIMIT;
@@ -180,7 +181,7 @@ export async function generateCommentaryLine(
     const timer = setTimeout(() => controller.abort(), 3500);
     const result = await Promise.race([
       ai.interactions.create({
-        model: 'gemini-helium',
+        model: GEMINI_MODEL,
         system_instruction:
           'You write one crisp, factual cricket ball-by-ball commentary sentence (max 16 words). Only use player names and numbers explicitly given in the ball facts. No emojis, no hashtags, no quotation marks.',
         input: `Ball facts: ${facts}`,
@@ -237,7 +238,7 @@ export async function generateCommentaryBatch(
   try {
     const result = await Promise.race([
       ai.interactions.create({
-        model: 'gemini-helium',
+        model: GEMINI_MODEL,
         system_instruction:
           'Write exactly one short, factual cricket commentary sentence for each supplied ball. Return JSON with a lines array containing each id and text. Use only facts from that id. Each line must be at most 16 words, with no emojis or quotation marks.',
         input: JSON.stringify(entries),
@@ -294,7 +295,7 @@ export async function generateInningsSummary(
   try {
     const result = await Promise.race([
       ai.interactions.create({
-        model: 'gemini-helium',
+        model: GEMINI_MODEL,
         system_instruction:
           'Write a concise, readable cricket innings recap from the supplied facts. Do not add facts, names, or numbers. Return no more than 45 words.',
         input: `Innings facts: ${facts}`,
@@ -324,7 +325,7 @@ export async function routeAskWithGemini(
   try {
     const result = await Promise.race([
       ai.interactions.create({
-        model: 'gemini-helium',
+        model: GEMINI_MODEL,
         system_instruction:
           'Classify a cricket fan question into one allowed intent for the current live match. Never answer the question or do math. Pick "unsupported" for forecasts, predictions, opinions, past seasons, or unrelated topics.',
         input: `Question: ${question}\nKnown players in this match: ${players.join(', ')}`,
@@ -382,7 +383,7 @@ export async function moderateChatWithGemini(
   try {
     const result = await Promise.race([
       ai.interactions.create({
-        model: 'gemini-helium',
+        model: GEMINI_MODEL,
         system_instruction:
           'You moderate live cricket fan chat in English and Hinglish. Flag slurs, harassment, threats, hate speech, sexual abuse, or severe profanity. Normal sports banter ("what a shot", "bowled him!", "come on") is allowed. Return strict JSON.',
         input: `Message: "${text}"`,

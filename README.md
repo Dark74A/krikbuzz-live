@@ -6,7 +6,7 @@ Krikbuzz Live is a responsive cricket match centre with a ball-by-ball feed, sco
 
 - **Live scorebook:** score, run rate, over strip, ball feed, batting and bowling scorecards, and innings summaries.
 - **Live updates:** WebSockets carry deliveries and match changes. Reconnecting clients replay missed balls in sequence.
-- **Over predictions:** signed-in fans predict one of five run ranges for an over. An over locks when its first delivery begins; exact predictions score 10 points and adjacent ranges score 3.
+- **Over predictions:** signed-in fans predict one of three run ranges (0–5, 6–10, 11+) for an over. An over locks when its first delivery begins; exact predictions score 10 points and adjacent ranges score 3.
 - **Fan accounts and leaderboard:** email/password sign-in, persisted predictions, and match leaderboard.
 - **Fan chat:** rate-limited and moderated before messages are broadcast.
 - **Ask the match:** ask about the current scorebook, including score, run rate, players, wickets, boundaries, partnerships, and target.

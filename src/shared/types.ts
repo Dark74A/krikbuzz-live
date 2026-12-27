@@ -181,7 +181,7 @@ export interface InningsSummary {
   createdAt: string;
 }
 
-export type PredictionBucket = '0-5' | '6-9' | '10-13' | '14-18' | '19+';
+export type PredictionBucket = '0-5' | '6-10' | '11+';
 
 export const PREDICTION_BUCKETS: {
   id: PredictionBucket;
@@ -190,10 +190,8 @@ export const PREDICTION_BUCKETS: {
   max: number;
 }[] = [
   { id: '0-5', label: '0–5', min: 0, max: 5 },
-  { id: '6-9', label: '6–9', min: 6, max: 9 },
-  { id: '10-13', label: '10–13', min: 10, max: 13 },
-  { id: '14-18', label: '14–18', min: 14, max: 18 },
-  { id: '19+', label: '19+', min: 19, max: 999 },
+  { id: '6-10', label: '6–10', min: 6, max: 10 },
+  { id: '11+', label: '11+', min: 11, max: 999 },
 ];
 
 export interface PredictionRecord {
@@ -271,7 +269,7 @@ export interface ApiErrorBody {
 }
 
 export type WsMessage =
-  | { type: 'ball'; matchId: string; ball: BallRecord; match: MatchMeta; scorecards?: InningsScorecard[] }
+  | { type: 'ball'; seq: number; matchId: string; ball: BallRecord; match: MatchMeta; scorecards?: InningsScorecard[] }
   | {
       type: 'commentary';
       matchId: string;

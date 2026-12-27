@@ -556,15 +556,10 @@ class MatchStore {
 
   private initMatches() {
     this.matches.set('demo', this.createMatchRuntime('demo', 0, 2500));
-    this.matches.set('floodlight', this.createMatchRuntime('floodlight', 2, 2500));
 
     // Advance 'demo' through innings 1 + 10.2 overs of innings 2 so fans see an active chase immediately
     const demo = this.matches.get('demo')!;
     this.fastForwardMatch(demo, 2, 10 * 6 + 2);
-
-    // Advance 'floodlight' through 4.3 overs of innings 1
-    const flood = this.matches.get('floodlight')!;
-    this.fastForwardMatch(flood, 1, 4 * 6 + 3);
   }
 
   private createMatchRuntime(
@@ -1019,7 +1014,7 @@ class MatchStore {
     runtime.currentInnings = 1;
     runtime.firstInningsScore = null;
     runtime.cursor = computeInitialCursor(script.teams[0], null);
-    runtime.rng = createSeededRng(script.seed + nextLoop * 1000);
+    runtime.rng = createSeededRng(script.seed + 1000); // same seed each loop, so cached commentary matches
     return this.getMatchMeta(runtime);
   }
 

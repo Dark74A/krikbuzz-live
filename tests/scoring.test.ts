@@ -65,8 +65,8 @@ test('run-outs are not credited to the bowler', () => {
 
 test('run rate is zero before a legal ball and predictions award adjacent buckets', () => {
   assert.equal(calculateRunRate(12, 0), 0);
-  assert.equal(computePredictionPoints('14-18', 19), 3);
-  assert.equal(computePredictionPoints('14-18', 14), 10);
+  assert.equal(computePredictionPoints('6-10', 11), 3);
+  assert.equal(computePredictionPoints('6-10', 10), 10);
 });
 
 test('over formatting, required rate, and all prediction buckets cover their boundaries', () => {
@@ -76,14 +76,11 @@ test('over formatting, required rate, and all prediction buckets cover their bou
   assert.equal(calculateRequiredRate(100, 100, 30), 0);
   assert.equal(getBucketForRuns(0), '0-5');
   assert.equal(getBucketForRuns(5), '0-5');
-  assert.equal(getBucketForRuns(6), '6-9');
-  assert.equal(getBucketForRuns(9), '6-9');
-  assert.equal(getBucketForRuns(10), '10-13');
-  assert.equal(getBucketForRuns(13), '10-13');
-  assert.equal(getBucketForRuns(14), '14-18');
-  assert.equal(getBucketForRuns(18), '14-18');
-  assert.equal(getBucketForRuns(19), '19+');
-  assert.equal(computePredictionPoints('0-5', 10), 0);
+  assert.equal(getBucketForRuns(6), '6-10');
+  assert.equal(getBucketForRuns(10), '6-10');
+  assert.equal(getBucketForRuns(11), '11+');
+  assert.equal(getBucketForRuns(25), '11+');
+  assert.equal(computePredictionPoints('0-5', 11), 0);
   assert.equal(computePredictionPoints('0-5', 6), 3);
 });
 

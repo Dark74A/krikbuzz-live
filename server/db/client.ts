@@ -6,6 +6,9 @@ export const pool = process.env.DATABASE_URL
   ? new Pool({ connectionString: process.env.DATABASE_URL, max: 20 })
   : null;
 
+// Without a listener, a dropped idle connection crashes the process
+pool?.on('error', (error) => console.error('Postgres connection error.', error));
+
 export const db = pool ? drizzle(pool, { schema }) : null;
 
 export async function checkDatabase(): Promise<boolean> {

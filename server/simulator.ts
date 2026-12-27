@@ -23,6 +23,7 @@ class MatchSimulator {
   private timers = new Map<string, NodeJS.Timeout>();
   private inFlight = new Set<string>();
   private readonly ownerId = `worker_${process.pid}_${crypto.randomUUID()}`;
+  private needsReload = false;
   private running = false;
   private active = false;
   private leaseTimer: NodeJS.Timeout | null = null;
@@ -191,12 +192,18 @@ class MatchSimulator {
     if (!this.active || this.inFlight.has(runtime.id)) return false;
     this.inFlight.add(runtime.id);
     try {
+      // After a failed write, memory is ahead of the database: reload before continuing
+      if (this.needsReload) {
+        await store.refreshPersistentState();
+        this.needsReload = false;
+      }
       const result = store.recordNextBall(runtime, forced);
       const persisted = await store.persistDelivery(runtime, result.ball, this.ownerId);
 
       // Broadcast only after the delivery and match snapshot commit together.
       wsHub.broadcast(runtime.id, {
         type: 'ball',
+        seq: result.ball.seq,
         matchId: runtime.id,
         ball: result.ball,
         match: result.match,
@@ -257,8 +264,8 @@ class MatchSimulator {
       }
       return true;
     } catch (error) {
-      runtime.paused = true;
-      console.error(`Could not persist delivery for ${runtime.id}; simulator paused.`, error);
+      this.needsReload = true;
+      console.error(`Could not persist delivery for ${runtime.id}; retrying on the next tick.`, error);
       return false;
     } finally {
       this.inFlight.delete(runtime.id);

@@ -4,7 +4,7 @@ export const redis = process.env.REDIS_URL
   ? new Redis(process.env.REDIS_URL, {
       lazyConnect: true,
       maxRetriesPerRequest: 1,
-      retryStrategy: () => null,
+      retryStrategy: (times) => Math.min(times * 500, 5000),
     })
   : null;
 

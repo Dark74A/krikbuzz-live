@@ -79,10 +79,10 @@ const loginSchema = z.object({
 });
 
 const predictionSchema = z.object({
-  loop: z.number().int().positive(),
+  loop: z.number().int().positive().optional(),
   innings: z.union([z.literal(1), z.literal(2)]),
   over: z.number().int().min(1).max(20),
-  bucket: z.enum(['0-5', '6-9', '10-13', '14-18', '19+']),
+  bucket: z.enum(['0-5', '6-10', '11+']),
 });
 
 const chatSchema = z.object({
@@ -229,11 +229,19 @@ async function start() {
       sendError(res, 400, 'VALIDATION_ERROR', parsed.error.issues[0]?.message ?? 'Invalid prediction.');
       return;
     }
+    // The contract sends only {innings, over, bucket}, so work out the loop here
+    const runtime = store.getMatch(req.params.id);
+    const next = runtime ? store.getNextPredictOver(runtime) : null;
+    const loop =
+      parsed.data.loop ??
+      (next && next.innings === parsed.data.innings && next.over === parsed.data.over
+        ? next.loop
+        : runtime?.currentLoop ?? 1);
     try {
       const pred = await store.createPrediction(
         req.user!,
         req.params.id,
-        parsed.data.loop,
+        loop,
         parsed.data.innings,
         parsed.data.over,
         parsed.data.bucket as PredictionBucket
@@ -452,7 +460,7 @@ export class ErrorOverlay extends HTMLElement {}
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname);
+    const distDir = path.resolve(__dirname, '../dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));

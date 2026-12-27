@@ -306,7 +306,7 @@ export function getBucketForRuns(runs: number): PredictionBucket {
       return b.id;
     }
   }
-  return '19+';
+  return '11+';
 }
 
 /**

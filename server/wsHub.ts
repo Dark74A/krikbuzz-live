@@ -22,7 +22,7 @@ class WsHub {
   private subscriber: ReturnType<NonNullable<typeof redis>['duplicate']> | null = null;
 
   async attach(server: HttpServer) {
-    this.wss = new WebSocketServer({ noServer: true });
+    this.wss = new WebSocketServer({ noServer: true, perMessageDeflate: { threshold: 1024 } });
 
     if (redis) {
       this.subscriber = redis.duplicate();
@@ -97,12 +97,13 @@ class WsHub {
 
         if (since !== null) {
           const missed = store.getBallsSince(matchId, since);
-          for (const ball of missed) {
+          for (const [index, ball] of missed.entries()) {
             if (!conn.sentSeqs.has(ball.seq)) {
+              // Scorecards are large, so only the newest replayed ball carries them
               this.sendRaw(conn, {
-                type: 'ball', matchId, ball, match: meta,
-                scorecards: store.getScorecards(runtime),
-              });
+                type: 'ball', seq: ball.seq, matchId, ball, match: meta,
+                scorecards: index === missed.length - 1 ? store.getScorecards(runtime) : undefined,
+              }, true);
               conn.sentSeqs.add(ball.seq);
             }
           }
@@ -141,10 +142,10 @@ class WsHub {
     }, 30_000);
   }
 
-  private sendRaw(conn: ClientConn, msg: WsMessage) {
+  private sendRaw(conn: ClientConn, msg: WsMessage, replay = false) {
     if (conn.ws.readyState !== WebSocket.OPEN) return;
     // Disconnect slow consumers so they catch up on reconnect instead of blocking others
-    if (conn.ws.bufferedAmount > MAX_BUFFERED_BYTES) {
+    if (!replay && conn.ws.bufferedAmount > MAX_BUFFERED_BYTES) {
       conn.ws.terminate();
       this.clients.delete(conn);
       return;

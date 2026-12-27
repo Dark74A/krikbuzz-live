@@ -126,7 +126,7 @@ export function PredictPanel({
             </span>
           </div>
         ) : (
-          <div className="grid grid-cols-5 gap-1 sm:gap-1.5" role="group" aria-label={`Pick a run range for over ${target.over}`}>
+          <div className="grid grid-cols-3 gap-1 sm:gap-1.5" role="group" aria-label={`Pick a run range for over ${target.over}`}>
             {PREDICTION_BUCKETS.map((b) => (
               <button
                 key={b.id}
