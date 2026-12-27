@@ -173,10 +173,7 @@ Important constraints and storage choices:
 | --- | --- | --- | --- |
 | Docker Compose | Caddy, web/API, simulator worker, migration job, PostgreSQL, Redis | PostgreSQL and Redis use named Docker volumes | Full local stack; the host must remain powered on for public access. |
 | Render free (`render.yaml`) | One web service runs API, WebSocket hub, and simulator | Free Render PostgreSQL and Key Value services | No charge, but free-service sleep/cold starts and free database limits can interrupt continuity. |
-| Render paid (`render-paid.yaml`) | Separate web/API and simulator worker plus PostgreSQL and Key Value | Managed persistent services | Independent worker and web lifecycles; incurs provider charges. |
-
-The single-process free layout avoids a paid worker and does not need Redis fan-out across web instances, but it still uses PostgreSQL for records and Redis for rate limits and pub/sub. The free database is subject to Render’s free-plan expiration and storage limits. See [Render’s free instance limits](https://render.com/docs/free). The free web service can also sleep when idle, so it is suitable for a demo rather than a continuously running live match.
-
+| 
 The split layout costs more, but isolates simulation work from HTTP traffic and permits multiple web processes. That layout depends on the PostgreSQL lease and Redis fan-out; those services must be reachable and healthy for normal production startup.
 
 ## Main code locations
@@ -193,4 +190,4 @@ The split layout costs more, but isolates simulation work from HTTP traffic and 
 | `server/ai.ts` | Gemini calls, response checks, and template fallbacks |
 | `server/db/schema.ts` | Drizzle schema for PostgreSQL tables and indexes |
 | `docker-compose.yml` | Local multi-service topology |
-| `render.yaml` / `render-paid.yaml` | Free and paid Render topologies |
+| `render.yaml` | Free Render topologies |
